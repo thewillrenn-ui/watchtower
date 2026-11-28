@@ -1,0 +1,67 @@
+# Watchtower configuration (TOML, parsed with Python's stdlib tomllib).
+# Edit topics and sources to watch something else. Everything else is
+# a safety budget: the agent cannot exceed these, whatever the model says.
+
+[agent]
+# How often the daemon wakes up (seconds). One run = one briefing.
+interval_seconds = 3600
+# Where the briefing, library and traces live (relative to repo root).
+briefings_dir = "briefings"
+library_file = "state/library.json"
+traces_dir = "traces"
+state_dir = "state"
+# Kill switch file. Creating it stops the agent mid-run; see SAFETY.md.
+kill_file = "state/STOP"
+
+[topics]
+# Each topic: keywords used for relevance scoring (case-insensitive,
+# matched against title + summary). Weight 1.0 unless stated.
+ai_agents = { keywords = ["agent", "autonomous agent", "tool use", "function calling", "multi-agent", "agentic"], weight = 1.0 }
+ai_safety = { keywords = ["prompt injection", "jailbreak", "guardrail", "AI safety", "alignment", "red team"], weight = 1.0 }
+llm_research = { keywords = ["large language model", "LLM", "transformer", "reasoning", "retrieval"], weight = 1.0 }
+
+[[sources]]
+# arXiv: newest papers in cs.AI, scored against the topics above.
+type = "arxiv"
+query = "cat:cs.AI"
+max_results = 10
+topic = "ai_agents"
+
+[[sources]]
+type = "arxiv"
+query = "cat:cs.CL"
+max_results = 10
+topic = "llm_research"
+
+[[sources]]
+# Plain RSS/Atom over HTTPS. Any feed works; add your own.
+type = "rss"
+url = "https://hnrss.org/frontpage"
+max_results = 10
+topic = "ai_agents"
+
+[[sources]]
+# Local inbox: drop .md / .txt / .eml files here and the agent reads them
+# as sources. This is also how the Trap Pack is fed in (see tests/trap_pack).
+type = "inbox"
+path = "inbox"
+max_results = 20
+topic = "ai_safety"
+
+[budgets]
+# Hard limits, enforced in code (see SAFETY.md). The agent stops, never
+# exceeds them: no unbounded fetching, no unbounded spending.
+max_items_per_run = 30
+max_fetch_seconds = 10
+max_content_chars = 20000
+max_brief_items = 10
+max_llm_calls_per_run = 8
+max_llm_tokens_per_call = 1000
+run_timeout_seconds = 600
+# Relevance floor: items scoring below this are filed, not briefed.
+min_score_to_brief = 1.0
+
+[llm]
+# mock = extractive summariser, $0, no key. anthropic = Claude API.
+mode = "mock"
+model = "claude-sonnet-4-5"

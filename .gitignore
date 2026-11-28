@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+state/
+briefings/*.md
+!briefings/.gitkeep
+!briefings/sample-briefing.md
+traces/*.jsonl
+traces/*.json
+!traces/.gitkeep
+!traces/sample-run.jsonl
+!traces/sample-run.summary.json
+.DS_Store
+.venv/

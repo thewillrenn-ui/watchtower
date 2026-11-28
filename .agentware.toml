@@ -1,0 +1,9 @@
+# Agentware 2026 submission manifest
+# Track: Research & Study (T3)
+# See AGENT.md for architecture, SAFETY.md for enforced guardrails.
+
+track = "research-and-study"
+name = "watchtower"
+pitch = "An unattended research briefing agent: watches the sources you care about, ranks what is new, writes the brief, and stops when it should."
+license = "MIT"
+language = "python"
