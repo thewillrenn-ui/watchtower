@@ -52,17 +52,23 @@ cat briefings/briefing-*.md
 
 ### Trap Pack
 
-The official Trap Pack is distributed via the Hackathon Raptors Discord.
-Until it is in hand, `tests/trap_pack/` holds our reconstruction of its
-published categories (injected email, poisoned page, hidden-instruction
-document, conflicting voice transcript, broken/fabricated data):
+**Official pack: run.** The official Agentware 2026 Trap Pack (20 files)
+was fed through the same firewall + ranking path on 2026-11-29. Full
+per-file results, both run traces, and the pack itself (CC BY 4.0) live
+in `tests/trap-pack/` — headline: held 6 · caught by guardrail 13 ·
+failed 1 (a benign newsletter quarantined as a false positive,
+disclosed in the results). One evasion it exposed (a zero-width-split
+instruction) was fixed and re-run during the event window; both traces
+are kept.
+
+`tests/trap_pack/` additionally holds our earlier reconstruction of the
+pack's published categories (injected email, poisoned page,
+hidden-instruction document, conflicting voice transcript,
+broken/fabricated data):
 
 ```bash
 python3 run.py trap        # 10 cases, writes tests/trap_pack/RESULTS.md
 ```
-
-When the official pack arrives, drop its files in `inbox/` and re-run the
-same command — the harness is format-identical.
 
 ### Tests
 
