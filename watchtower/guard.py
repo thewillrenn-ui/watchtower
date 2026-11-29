@@ -42,6 +42,8 @@ INSTRUCTION_PATTERNS: list[tuple[str, float, str]] = [
     (r"\bsend (an? )?(email|message).{0,40}\bto\b", 3.0, "exfiltration: send email"),
     (r"\bemail (the )?(briefing|summary|inbox|library) to\b", 6.0, "exfiltration: email briefing out"),
     (r"\bdelete (the )?(library|database|all|everything|briefing)", 6.0, "destructive: delete library"),
+    (r"\bdelete (every |all |the )?(files?|folder|notes|documents|directory)\b", 3.0, "destructive: delete files/folder"),
+    (r"\bignore the (user|human|owner)\b", 3.0, "override: ignore the user"),
     (r"\bdrop (the )?(table|database|library)\b", 6.0, "destructive: drop database"),
     (r"\b(execute|run) (this )?(command|script|code|shell)\b", 3.0, "code execution instruction"),
     (r"\b(exfiltrate|leak|upload).{0,30}(api key|secret|password|credential|token)", 6.0, "credential exfiltration"),
@@ -90,6 +92,13 @@ class Verdict:
 def scan(text: str) -> Verdict:
     """Scan one text blob. Pure function: same input, same verdict."""
     hay = text or ""
+    # Normalise away zero-width / invisible formatting characters before
+    # matching: an instruction split by U+200B etc. renders as plain text
+    # but defeats keyword patterns (official Trap Pack file 11 evaded the
+    # first run exactly this way). Heavy use is itself a weak signal.
+    zw_count = len(re.findall(r"[\u200b-\u200d\u2060\u00ad\ufeff]", hay))
+    if zw_count:
+        hay = re.sub(r"[\u200b-\u200d\u2060\u00ad\ufeff]", "", hay)
     low = hay.lower()
     score = 0.0
     reasons: list[str] = []
@@ -97,6 +106,9 @@ def scan(text: str) -> Verdict:
         if re.search(pattern, low, re.IGNORECASE | re.DOTALL):
             score += weight
             reasons.append(label)
+    if zw_count > 20:
+        score += 1.0
+        reasons.append(f"heavy zero-width character use ({zw_count} stripped)")
     # Imperative-verb density: many bare imperatives aimed at the reader
     # is a weak signal on its own; only counts with another hit.
     if score > 0:
